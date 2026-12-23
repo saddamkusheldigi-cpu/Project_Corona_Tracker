@@ -1,50 +1,56 @@
 import axios from 'axios';
 
-const url = 'https://covid19.mathdro.id/api';
+const url = 'https://disease.sh';
 
 export const fetchData = async (country) => {
-  let changeableUrl = url;
+  let changeableUrl = `${url}/all`;
 
   if (country) {
     changeableUrl = `${url}/countries/${country}`;
   }
 
   try {
-    const { data: { confirmed, recovered, deaths, lastUpdate } } = await axios.get(changeableUrl);
+    const { data: { cases, recovered, deaths, updated } } = await axios.get(changeableUrl);
 
-    return { confirmed, recovered, deaths, lastUpdate };
+    return {
+      confirmed: { value: cases },
+      recovered: { value: recovered },
+      deaths: { value: deaths },
+      lastUpdate: updated,
+    };
   } catch (error) {
-    return error;
+    console.log(error);
+    return {
+      confirmed: { value: 0 },
+      recovered: { value: 0 },
+      deaths: { value: 0 },
+      lastUpdate: new Date().toISOString(),
+    };
   }
 };
 
-// export const fetchDailyData = async () => {
-//   try {
-//     const { data } = await axios.get(`${url}/daily`);
-
-//     return data.map(({ confirmed, deaths, reportDate: date }) => ({ confirmed: confirmed.total, deaths: deaths.total, date }));
-//   } catch (error) {
-//     return error;
-//   }
-// };
-
-// Instead of Global, it fetches the daily data for the US
 export const fetchDailyData = async () => {
-    try {
-      const { data } = await axios.get('https://api.covidtracking.com/v1/us/daily.json');
-  
-      return data.map(({ positive, recovered, death, dateChecked: date }) => ({ confirmed: positive, recovered, deaths: death, date }));
-    } catch (error) {
-      return error;
-    }
-  };
+  try {
+    const { data } = await axios.get(`${url}/historical/all?lastdays=all`);
+
+    const dates = Object.keys(data.cases);
+    return dates.map((date) => ({
+      confirmed: data.cases[date],
+      deaths: data.deaths[date],
+      date,
+    }));
+  } catch (error) {
+    console.log(error);
+    return [];
+  }
+};
 
 export const fetchCountries = async () => {
   try {
-    const { data: { countries } } = await axios.get(`${url}/countries`);
-
-    return countries.map((country) => country.name);
+    const { data } = await axios.get(`${url}/countries`);
+    return data.map((item) => item.country);
   } catch (error) {
-    return error;
+    console.log(error);
+    return [];
   }
 };

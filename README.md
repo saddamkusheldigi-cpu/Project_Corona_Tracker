@@ -21,3 +21,9 @@ API used: https://covid19.mathdro.id/api
 
 Setup:
 - run ```npm i && npm start```
+
+## Container image
+
+The GitHub Actions workflow builds the Docker image for pull requests and publishes it to GitHub Container Registry on pushes to `master` and version tags (`v*`).
+
+The image is available at `ghcr.io/adrianhajdin/project_corona_tracker`, with `latest`, branch, version, and commit-SHA tags as applicable. Pull requests are build-only and do not publish an image.
